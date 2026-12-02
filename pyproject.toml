@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plpower"
+version = "0.3.0"
+description = "Kontrol profil daya dan baterai Linux dengan CLI, GTK dan GNOME Shell"
+requires-python = ">=3.10"
+
+[project.scripts]
+plpower = "plpower.cli:main"
+
+[tool.setuptools]
+packages = ["plpower"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["flatpak-build", "flatpak-repo", ".flatpak-builder", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true

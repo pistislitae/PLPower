@@ -1,0 +1,3 @@
+#!/bin/sh
+export PYTHONPATH=/app/lib/plpower
+exec python3 -m plpower "$@"

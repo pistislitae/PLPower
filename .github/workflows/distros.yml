@@ -1,0 +1,32 @@
+name: Cross-distro Python logic tests (not hardware certification)
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: fedora:45
+            install: dnf install -y python3
+          - image: registry.access.redhat.com/ubi10/ubi:latest
+            install: dnf install -y python3
+          - image: ubuntu:24.04
+            install: apt-get update && apt-get install -y python3
+          - image: debian:13
+            install: apt-get update && apt-get install -y python3
+          - image: archlinux:base
+            install: pacman -Syu --noconfirm python
+          - image: opensuse/tumbleweed:latest
+            install: zypper --non-interactive install python3
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Python
+        run: ${{ matrix.install }}
+      - name: Unit tests only; no claim of desktop or hardware emulation
+        run: python3 -m unittest discover -s tests -v

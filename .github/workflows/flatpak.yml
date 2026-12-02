@@ -1,0 +1,98 @@
+name: Flatpak build and sandbox tests
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flatpak:
+    name: Flatpak ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Reject common secret patterns in files and history
+        run: python3 tools/scan_secrets.py
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder desktop-file-utils appstream-util xvfb dbus-x11 weston scrot python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+          # GitHub Ubuntu runners may restrict unprivileged user namespaces.
+          if sysctl kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Install GNOME runtime and SDK
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+      - name: Link AppStream screenshots to this real public repository commit
+        if: github.event_name != 'pull_request' && github.event.repository.private == false
+        env:
+          SCREENSHOT_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/data/screenshots
+        run: python3 tools/set-screenshot-urls.py --base-url "$SCREENSHOT_BASE_URL"
+      - name: Validate exported metadata
+        run: |
+          desktop-file-validate flatpak/id.plpower.PLPower.desktop
+          appstream-util validate-relax --nonet data/id.plpower.PLPower.metainfo.xml
+          sh -n tools/install-host.sh
+      - name: Build application and export bundle
+        run: |
+          flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=flatpak-repo flatpak-build flatpak/id.plpower.PLPower.json
+          mkdir -p artifacts
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak-repo artifacts/PLPower-${{ matrix.arch }}.flatpak id.plpower.PLPower master
+          cd artifacts && sha256sum ./*.flatpak > SHA256SUMS-${{ matrix.arch }}
+      - name: Install bundle and run sandbox CLI and GUI tests
+        run: |
+          flatpak install --user --noninteractive -y artifacts/PLPower-${{ matrix.arch }}.flatpak
+          GTK_A11Y=none NO_AT_BRIDGE=1 xvfb-run -a dbus-run-session -- /usr/bin/python3 tools/flatpak_smoke.py
+          GTK_A11Y=none NO_AT_BRIDGE=1 dbus-run-session -- /usr/bin/python3 tools/bus_smoke.py --flatpak
+      - name: Native Wayland on a standalone compositor, without Xwayland
+        run: GTK_A11Y=none NO_AT_BRIDGE=1 dbus-run-session -- /usr/bin/python3 tools/wayland_smoke.py
+      - name: Capture real application screenshots as build artifacts
+        run: xvfb-run -a -s '-screen 0 1280x1080x24' dbus-run-session -- /usr/bin/python3 tools/capture_screenshots.py --flatpak --output artifacts/screenshots
+      - name: Upload installable application and host integration sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: PLPower-flatpak-${{ matrix.arch }}
+          path: |
+            artifacts/*
+            host/
+            tools/install-host.sh
+            tools/integrate-desktop.py
+            plpower/
+            gnome-extension/
+            integrations/
+            README.md
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: flatpak
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: PLPower-flatpak-*
+          path: packages
+      - name: Publish tag release using ephemeral Actions token, not a PAT
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GH_REPO" --generate-notes --title "PLPower $TAG" packages/*/artifacts/*.flatpak packages/*/artifacts/SHA256SUMS-*

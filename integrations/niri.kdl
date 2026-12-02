@@ -1,0 +1,6 @@
+// Merge the binding into your existing binds block; choose a free shortcut.
+binds {
+    Mod+Shift+P { spawn "flatpak" "run" "id.plpower.PLPower" "gui"; }
+}
+// Optional startup; use only one autostart mechanism:
+// spawn-at-startup "flatpak" "run" "id.plpower.PLPower" "autostart"

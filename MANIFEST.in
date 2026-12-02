@@ -1,0 +1,11 @@
+include install.py
+recursive-include data *
+recursive-include gnome-extension *.js *.json *.svg
+recursive-include tests *.py
+recursive-include tools *.py
+recursive-include .github *.yml
+include README.md .gitignore
+recursive-include flatpak *.json *.desktop plpower
+recursive-include host *.py *.conf *.policy *.service
+recursive-include tools *.sh
+recursive-include integrations *.jsonc *.ini *.conf *.kdl

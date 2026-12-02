@@ -1,0 +1,10 @@
+// Minta autentikasi admin untuk pengguna lokal yang sedang aktif.
+// Helper hanya menerima empat aksi tetap dan tidak menerima path dari pemanggil.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/local/libexec/plpower-power-helper" &&
+        subject.active && subject.local) {
+        return polkit.Result.AUTH_ADMIN_KEEP;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

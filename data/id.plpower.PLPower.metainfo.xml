@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>id.plpower.PLPower</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>PLPower</name>
+  <summary>Manage power profiles and battery charging</summary>
+  <description>
+    <p>PLPower provides a GTK control panel and command line interface for Linux power profiles. It communicates with power-profiles-daemon or TuneD over D-Bus.</p>
+    <p>Battery telemetry uses UPower. Battery charge limits and CPU sensors require the separately installed PLPower host service and supported firmware. The GNOME top-bar indicator is an optional host extension.</p>
+  </description>
+  <launchable type="desktop-id">id.plpower.PLPower.desktop</launchable>
+  <provides><binary>plpower</binary></provides>
+  <categories><category>Settings</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.3.0" date="2026-12-02"><description><p>Offline screenshots, capability-based desktop integration and panel output for standalone window managers.</p></description></release><release version="0.2.0" date="2026-12-02"><description><p>Flatpak packaging, portal notifications and D-Bus host integration.</p></description></release></releases>
+</component>

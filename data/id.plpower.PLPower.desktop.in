@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=PLPower
+GenericName=Power Manager
+Comment=Kontrol profil daya dan kesehatan baterai
+Exec=__LAUNCHER__ gui
+Icon=id.plpower.PLPower
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=power;battery;daya;baterai;performa;
+StartupNotify=true
+StartupWMClass=id.plpower.PLPower
+Actions=PowerSaver;Balanced;Performance;
+
+[Desktop Action PowerSaver]
+Name=Mode Hemat Daya
+Exec=__LAUNCHER__ hemat
+
+[Desktop Action Balanced]
+Name=Mode Seimbang
+Exec=__LAUNCHER__ normal
+
+[Desktop Action Performance]
+Name=Mode Performa
+Exec=__LAUNCHER__ performa

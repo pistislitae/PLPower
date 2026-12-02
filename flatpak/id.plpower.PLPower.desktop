@@ -1,0 +1,34 @@
+[Desktop Entry]
+Type=Application
+Name=PLPower
+GenericName=Power Manager
+Comment=Power profiles and battery health
+Comment[id]=Kontrol profil daya dan kesehatan baterai
+Exec=plpower gui
+Icon=id.plpower.PLPower
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=power;battery;daya;baterai;
+StartupNotify=true
+StartupWMClass=id.plpower.PLPower
+Actions=PowerSaver;Balanced;Performance;Screenshots;
+
+[Desktop Action PowerSaver]
+Name=Power Saver
+Name[id]=Hemat Daya
+Exec=plpower hemat
+
+[Desktop Action Balanced]
+Name=Balanced
+Name[id]=Seimbang
+Exec=plpower normal
+
+[Desktop Action Performance]
+Name=Performance
+Name[id]=Performa
+Exec=plpower performa
+
+[Desktop Action Screenshots]
+Name=Application Screenshots
+Name[id]=Screenshot Aplikasi
+Exec=plpower screenshots

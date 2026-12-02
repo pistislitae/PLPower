@@ -1,0 +1,66 @@
+#!/bin/sh
+# Helper berprivilege PLPower. Hanya menerima aksi tetap; tidak pernah
+# menerima path atau nilai sysfs dari pemanggil.
+set -eu
+[ "$#" -eq 1 ] || { echo "Diperlukan tepat satu aksi." >&2; exit 2; }
+
+find_conservation_path() {
+    for path in /sys/bus/platform/drivers/ideapad_acpi/VPC*/conservation_mode; do
+        if [ -f "$path" ]; then
+            printf '%s\n' "$path"
+            return 0
+        fi
+    done
+    return 1
+}
+
+find_threshold_path() {
+    for path in /sys/class/power_supply/*/charge_control_end_threshold; do
+        if [ -f "$path" ]; then
+            printf '%s\n' "$path"
+            return 0
+        fi
+    done
+    return 1
+}
+
+write_value() {
+    path=$1
+    value=$2
+    printf '%s\n' "$value" > "$path"
+}
+
+case "${1:-}" in
+    conservation-60)
+        path=$(find_conservation_path) || {
+            echo "Conservation mode tidak ditemukan." >&2
+            exit 3
+        }
+        write_value "$path" 1
+        ;;
+    conservation-100)
+        path=$(find_conservation_path) || {
+            echo "Conservation mode tidak ditemukan." >&2
+            exit 3
+        }
+        write_value "$path" 0
+        ;;
+    threshold-60)
+        path=$(find_threshold_path) || {
+            echo "charge_control_end_threshold tidak ditemukan." >&2
+            exit 3
+        }
+        write_value "$path" 60
+        ;;
+    threshold-100)
+        path=$(find_threshold_path) || {
+            echo "charge_control_end_threshold tidak ditemukan." >&2
+            exit 3
+        }
+        write_value "$path" 100
+        ;;
+    *)
+        echo "Aksi tidak valid." >&2
+        exit 2
+        ;;
+esac

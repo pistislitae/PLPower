@@ -1,0 +1,56 @@
+{
+  "app-id": "id.plpower.PLPower",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "command": "plpower",
+  "finish-args": [
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--system-talk-name=org.freedesktop.UPower",
+    "--system-talk-name=org.freedesktop.UPower.PowerProfiles",
+    "--system-talk-name=net.hadess.PowerProfiles",
+    "--system-talk-name=com.redhat.tuned",
+    "--system-talk-name=id.plpower.Host",
+    "--talk-name=org.kde.StatusNotifierWatcher",
+    "--talk-name=org.freedesktop.Notifications"
+  ],
+  "modules": [
+    {
+      "name": "plpower",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -d /app/lib/plpower /app/bin",
+        "cp -r plpower /app/lib/plpower/",
+        "install -m755 flatpak/plpower /app/bin/plpower",
+        "install -Dm644 flatpak/id.plpower.PLPower.desktop /app/share/applications/id.plpower.PLPower.desktop",
+        "install -Dm644 data/id.plpower.PLPower.metainfo.xml /app/share/metainfo/id.plpower.PLPower.metainfo.xml",
+        "install -Dm644 data/id.plpower.PLPower.svg /app/share/icons/hicolor/scalable/apps/id.plpower.PLPower.svg",
+        "install -Dm644 data/id.plpower.PLPower-symbolic.svg /app/share/icons/hicolor/symbolic/apps/id.plpower.PLPower-symbolic.svg",
+        "for size in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/${size}x${size}/id.plpower.PLPower.png /app/share/icons/hicolor/${size}x${size}/apps/id.plpower.PLPower.png; done",
+        "install -d /app/share/plpower/screenshots && install -m644 data/screenshots/*.png /app/share/plpower/screenshots/",
+        "python3 -m compileall -q /app/lib/plpower"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "..",
+          "skip": [
+            ".git",
+            ".flatpak-builder",
+            "flatpak-build",
+            "flatpak-repo",
+            "artifacts",
+            "build",
+            "dist",
+            "__pycache__",
+            ".mypy_cache",
+            ".ruff_cache"
+          ]
+        }
+      ]
+    }
+  ]
+}

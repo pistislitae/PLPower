@@ -1,0 +1,16 @@
+{
+  "uuid": "plpower@plpower.id",
+  "name": "PLPower Indicator",
+  "description": "Kontrol profil daya dan batas pengisian baterai PLPower dari bar atas GNOME.",
+  "version": 3,
+  "version-name": "0.3.0",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ]
+}

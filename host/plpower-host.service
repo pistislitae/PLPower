@@ -1,0 +1,25 @@
+[Unit]
+Description=PLPower battery and sensor host integration
+After=dbus.service
+
+[Service]
+Type=dbus
+BusName=id.plpower.Host
+ExecStart=/usr/bin/python3 -I /usr/local/lib/plpower-host/run.py
+User=root
+Group=root
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictSUIDSGID=yes
+# Do not use ProtectKernelTunables: selected battery sysfs writes are intentional.
+
+[Install]
+WantedBy=multi-user.target

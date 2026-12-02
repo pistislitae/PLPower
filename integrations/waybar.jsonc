@@ -1,0 +1,11 @@
+// Merge into YOUR existing Waybar config; do not overwrite it blindly.
+// Put "custom/plpower" in modules-left/center/right. A tray is optional.
+{
+  "custom/plpower": {
+    "exec": "flatpak run id.plpower.PLPower panel --format json",
+    "return-type": "json",
+    "interval": 15,
+    "escape": true,
+    "on-click": "flatpak run id.plpower.PLPower gui"
+  }
+}
